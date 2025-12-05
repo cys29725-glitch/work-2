@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据清洗与分析 - 智能瞭望系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 1.5rem;
+        }
+        
+        .nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+        
+        .nav a:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .content {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .card h2 {
+            color: #1890ff;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #1890ff;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #40a9ff;
+        }
+        
+        .btn-secondary {
+            background: #52c41a;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #73d13d;
+        }
+        
+        .data-selection {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #f0f0f0;
+            border-radius: 4px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .data-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            transition: background 0.3s;
+        }
+        
+        .data-item:hover {
+            background: #f5f5f5;
+        }
+        
+        .data-item input[type="checkbox"] {
+            margin-right: 1rem;
+        }
+        
+        .data-info {
+            flex: 1;
+        }
+        
+        .data-title {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .data-meta {
+            font-size: 0.875rem;
+            color: #999;
+            margin-top: 0.25rem;
+        }
+        
+        .analysis-results {
+            margin-top: 2rem;
+        }
+        
+        .result-card {
+            background: #fafafa;
+            border: 1px solid #f0f0f0;
+            border-radius: 4px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+        
+        .result-title {
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+        }
+        
+        .sentiment-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .sentiment-positive {
+            background: #f6ffed;
+            color: #52c41a;
+            border: 1px solid #b7eb8f;
+        }
+        
+        .sentiment-neutral {
+            background: #e6f7ff;
+            color: #1890ff;
+            border: 1px solid #91d5ff;
+        }
+        
+        .sentiment-negative {
+            background: #fff1f0;
+            color: #ff4d4f;
+            border: 1px solid #ffccc7;
+        }
+        
+        .result-content {
+            margin-top: 1rem;
+        }
+        
+        .result-row {
+            display: flex;
+            margin-bottom: 0.75rem;
+        }
+        
+        .result-label {
+            width: 100px;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .result-value {
+            flex: 1;
+            color: #333;
+        }
+        
+        .keyword-tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: #f0f0f0;
+            border-radius: 4px;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .category-tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: #e6f7ff;
+            color: #1890ff;
+            border-radius: 4px;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .alert-success {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            color: #52c41a;
+        }
+        
+        .alert-info {
+            background: #e6f7ff;
+            border: 1px solid #91d5ff;
+            color: #1890ff;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+        
+        .empty-state p {
+            margin-bottom: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .nav {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            
+            .content {
+                padding: 1rem;
+            }
+            
+            .card {
+                padding: 1.5rem;
+            }
+            
+            .result-header {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+            
+            .result-row {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+            
+            .result-label {
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>智能瞭望系统 - 数据清洗与分析</h1>
+            <div class="nav">
+                <a href="/dashboard">首页</a>
+                <a href="/crawl_config">抓取配置</a>
+                <a href="/data_warehouse">数据仓库</a>
+                <a href="/data_analysis">数据分析</a>
+                <a href="/generate_report">报表生成</a>
+                <a href="/logout">退出登录</a>
+            </div>
+        </div>
+        
+        <div class="content">
+            <!-- 消息提示 -->
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <div class="card">
+                <h2>选择数据进行分析</h2>
+                {% if all_data %}
+                    <form method="POST">
+                        <input type="hidden" name="action" value="analyze_selected">
+                        <div class="data-selection">
+                            {% for item in all_data %}
+                                <div class="data-item">
+                                    <input type="checkbox" id="data_{{ item[0] }}" name="data_ids" value="{{ item[0] }}">
+                                    <label for="data_{{ item[0] }}" class="data-info">
+                                        <div class="data-title">{{ item[1] }}</div>
+                                        <div class="data-meta">关键词: {{ item[2] }} | 来源: {{ item[3] }}</div>
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <button type="submit" class="btn btn-primary">执行分析</button>
+                        </div>
+                    </form>
+                {% else %}
+                    <div class="empty-state">
+                        <p>数据库中暂无数据可供分析</p>
+                        <a href="/dashboard" class="btn btn-secondary">前往抓取数据</a>
+                    </div>
+                {% endif %}
+            </div>
+            
+            {% if analysis_results %}
+                <div class="card analysis-results">
+                    <h2>分析结果</h2>
+                    {% for result in analysis_results %}
+                        <div class="result-card">
+                            <div class="result-header">
+                                <div class="result-title">{{ result.title }}</div>
+                                <span class="sentiment-badge sentiment-{{ 'positive' if result.sentiment == '积极' else 'negative' if result.sentiment == '消极' else 'neutral' }}">
+                                    {{ result.sentiment }}
+                                </span>
+                            </div>
+                            
+                            <div class="result-content">
+                                <div class="result-row">
+                                    <div class="result-label">关键词:</div>
+                                    <div class="result-value">
+                                        {% for keyword in result.keywords.split(';') %}
+                                            <span class="keyword-tag">{{ keyword }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                
+                                <div class="result-row">
+                                    <div class="result-label">分类:</div>
+                                    <div class="result-value">
+                                        {% for category in result.categories.split(',') %}
+                                            <span class="category-tag">{{ category }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card">
+                    <h2>分析结果</h2>
+                    <div class="alert alert-info">
+                        选择数据并点击"执行分析"按钮开始分析
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
